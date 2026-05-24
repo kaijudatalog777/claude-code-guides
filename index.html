@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code /goal コマンド 完全利活用ガイド</title>
+<style>
+  :root {
+    --color-primary:    #2563eb;
+    --color-success:    #16a34a;
+    --color-warning:    #d97706;
+    --color-danger:     #dc2626;
+    --color-neutral:    #6b7280;
+    --color-bg:         #ffffff;
+    --color-bg-soft:    #f9fafb;
+    --color-bg-muted:   #f3f4f6;
+    --color-border:     #e5e7eb;
+    --color-text:       #1a1a1a;
+    --color-text-muted: #6b7280;
+    --font-base: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic", sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-base);
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--color-text);
+    background: var(--color-bg);
+  }
+
+  /* Layout */
+  .page-wrapper {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* Sidebar TOC */
+  .sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--color-bg-soft);
+    border-right: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 1.5rem 1rem;
+  }
+
+  .sidebar-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: 0.75rem;
+  }
+
+  .toc-list {
+    list-style: none;
+  }
+
+  .toc-list li { margin-bottom: 0.1rem; }
+
+  .toc-list a {
+    display: block;
+    padding: 0.3rem 0.6rem;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    border-radius: 0.25rem;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .toc-list a:hover {
+    background: var(--color-bg-muted);
+    color: var(--color-primary);
+  }
+
+  .toc-list .toc-sub a {
+    padding-left: 1.2rem;
+    font-size: 0.8rem;
+  }
+
+  /* Main content */
+  .main-content {
+    flex: 1;
+    max-width: 860px;
+    padding: 2.5rem 2.5rem 4rem;
+    margin: 0 auto;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%);
+    color: white;
+    border-radius: 0.75rem;
+    padding: 2.5rem 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 999px;
+    padding: 0.2rem 0.75rem;
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    margin-bottom: 0.75rem;
+  }
+
+  .hero h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .hero p {
+    font-size: 1rem;
+    opacity: 0.85;
+    max-width: 600px;
+  }
+
+  .hero-meta {
+    margin-top: 1.25rem;
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.8rem;
+    opacity: 0.75;
+  }
+
+  /* Section headings */
+  .section {
+    margin-bottom: 3rem;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-text);
+    border-left: 4px solid var(--color-primary);
+    padding-left: 0.75rem;
+    margin-bottom: 1.25rem;
+    scroll-margin-top: 1rem;
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 1.5rem 0 0.75rem;
+  }
+
+  p { margin-bottom: 0.75rem; }
+
+  /* Cards */
+  .card {
+    background: var(--color-bg-soft);
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-success {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+  }
+
+  .card-warning {
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+
+  .card-danger {
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  .card-info {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+  }
+
+  /* Flow diagram */
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 1.25rem 0;
+  }
+
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .flow-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .flow-num {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .flow-line {
+    width: 2px;
+    flex: 1;
+    min-height: 1.5rem;
+    background: var(--color-border);
+    margin: 0.25rem 0;
+  }
+
+  .flow-body {
+    padding: 0.2rem 0 1.25rem;
+    flex: 1;
+  }
+
+  .flow-body strong { color: var(--color-primary); }
+
+  /* Code blocks */
+  pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    margin: 0.75rem 0 1rem;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--color-bg-muted);
+    padding: 0.1em 0.35em;
+    border-radius: 0.2rem;
+    color: #c026d3;
+  }
+
+  pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  /* Syntax colors */
+  .cm { color: #94a3b8; } /* comment */
+  .kw { color: #7dd3fc; } /* keyword */
+  .st { color: #a3e635; } /* string */
+  .fn { color: #fbbf24; } /* function */
+  .op { color: #f472b6; } /* operator */
+  .nu { color: #fb923c; } /* number */
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 1rem 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+
+  th {
+    background: var(--color-primary);
+    color: white;
+    text-align: left;
+    padding: 0.6rem 0.9rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  th:first-child { border-radius: 0.4rem 0 0 0; }
+  th:last-child  { border-radius: 0 0.4rem 0 0; }
+
+  td {
+    padding: 0.55rem 0.9rem;
+    border-bottom: 1px solid var(--color-border);
+    vertical-align: top;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: var(--color-bg-soft); }
+
+  .badge {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-family: var(--font-mono);
+  }
+
+  .badge-blue   { background: #dbeafe; color: #1d4ed8; }
+  .badge-green  { background: #dcfce7; color: #15803d; }
+  .badge-yellow { background: #fef9c3; color: #a16207; }
+  .badge-red    { background: #fee2e2; color: #b91c1c; }
+  .badge-gray   { background: var(--color-bg-muted); color: var(--color-neutral); }
+
+  /* Tag chips */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.5rem 0 1rem;
+  }
+
+  .tag {
+    display: inline-block;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 0.15rem 0.65rem;
+    font-size: 0.78rem;
+    font-family: var(--font-mono);
+  }
+
+  /* Comparison grid */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+
+  .compare-card {
+    border: 2px solid var(--color-border);
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+    position: relative;
+  }
+
+  .compare-card.featured {
+    border-color: var(--color-primary);
+  }
+
+  .compare-card h4 {
+    font-family: var(--font-mono);
+    font-size: 1.05rem;
+    color: var(--color-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .compare-card ul {
+    list-style: none;
+    font-size: 0.85rem;
+  }
+
+  .compare-card li {
+    padding: 0.25rem 0;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .compare-card li:last-child { border-bottom: none; }
+
+  .compare-card li::before {
+    content: "▸";
+    color: var(--color-primary);
+    flex-shrink: 0;
+  }
+
+  .featured-label {
+    position: absolute;
+    top: -0.6rem;
+    left: 1rem;
+    background: var(--color-primary);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+  }
+
+  /* Internal diagram */
+  .diagram {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    line-height: 2;
+    margin: 1rem 0;
+  }
+
+  .diagram .d-input  { color: #7dd3fc; }
+  .diagram .d-arrow  { color: #475569; }
+  .diagram .d-eval   { color: #a3e635; }
+  .diagram .d-yes    { color: #4ade80; }
+  .diagram .d-no     { color: #f87171; }
+  .diagram .d-model  { color: #fbbf24; }
+
+  /* Use case list */
+  .usecase-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin: 1rem 0;
+  }
+
+  .usecase-item {
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    padding: 1rem;
+    background: var(--color-bg-soft);
+  }
+
+  .usecase-item .uc-title {
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+    color: var(--color-primary);
+  }
+
+  .usecase-item pre {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.75rem;
+    margin: 0;
+    border-radius: 0.3rem;
+  }
+
+  /* Best practices */
+  .bp-list {
+    counter-reset: bp;
+    list-style: none;
+  }
+
+  .bp-list li {
+    counter-increment: bp;
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    align-items: flex-start;
+  }
+
+  .bp-list li::before {
+    content: counter(bp);
+    background: var(--color-primary);
+    color: white;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  /* Requirements checklist */
+  .checklist {
+    list-style: none;
+  }
+
+  .checklist li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    padding: 0.35rem 0;
+    font-size: 0.9rem;
+  }
+
+  .checklist li::before {
+    content: "✓";
+    color: var(--color-success);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .checklist.danger li::before {
+    content: "✕";
+    color: var(--color-danger);
+  }
+
+  /* Copy button */
+  .copy-area {
+    margin-top: 3rem;
+    padding: 1.5rem;
+    background: var(--color-bg-soft);
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    text-align: center;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 0.4rem;
+    padding: 0.6rem 1.5rem;
+    font-size: 0.9rem;
+    font-family: var(--font-base);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn:hover { background: #1d4ed8; }
+
+  .btn-sm {
+    padding: 0.3rem 0.75rem;
+    font-size: 0.8rem;
+  }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid var(--color-border); margin: 2rem 0; }
+
+  /* Print */
+  @media print {
+    .sidebar { display: none; }
+    .page-wrapper { display: block; }
+    .main-content { max-width: 100%; padding: 1rem; }
+    pre { background: #f3f4f6; color: #1a1a1a; border: 1px solid #e5e7eb; }
+    .diagram { background: #f3f4f6; color: #1a1a1a; }
+    .hero { background: #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .btn { display: none; }
+  }
+
+  /* Mobile TOC toggle button */
+  .mobile-toc-btn {
+    display: none;
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    z-index: 100;
+    background: var(--color-primary);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.25rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+  }
+
+  .mobile-toc-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+  }
+
+  .mobile-toc-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 1rem 1rem 0 0;
+    padding: 1.5rem;
+    z-index: 201;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .mobile-toc-panel .sidebar-title {
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+  }
+
+  .mobile-toc-panel .toc-list a {
+    font-size: 1rem;
+    padding: 0.5rem 0.6rem;
+  }
+
+  .mobile-toc-panel .toc-sub a {
+    font-size: 0.9rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .mobile-toc-btn { display: flex; align-items: center; justify-content: center; }
+    .main-content { padding: 1.25rem 1rem 5rem; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .usecase-list { grid-template-columns: 1fr; }
+    .hero { padding: 1.75rem 1.25rem; }
+    .hero h1 { font-size: 1.3rem; }
+    .hero-meta { flex-wrap: wrap; gap: 0.5rem; }
+    pre { font-size: 0.78rem; padding: 1rem; }
+    table { font-size: 0.82rem; }
+    th, td { padding: 0.45rem 0.6rem; }
+    h2 { font-size: 1.2rem; }
+  }
+
+  @media (max-width: 480px) {
+    .hero h1 { font-size: 1.15rem; }
+    .card { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+<!-- Mobile TOC -->
+<button class="mobile-toc-btn" onclick="openMobileToc()" aria-label="目次を開く">☰</button>
+<div class="mobile-toc-overlay" id="tocOverlay" onclick="closeMobileToc()">
+  <div class="mobile-toc-panel" onclick="event.stopPropagation()">
+    <p class="sidebar-title">目次</p>
+    <ul class="toc-list">
+      <li><a href="#overview" onclick="closeMobileToc()">概要</a></li>
+      <li><a href="#how-it-works" onclick="closeMobileToc()">動作の仕組み</a></li>
+      <li class="toc-sub"><a href="#flow" onclick="closeMobileToc()">実行フロー</a></li>
+      <li class="toc-sub"><a href="#stop-hook" onclick="closeMobileToc()">Stop Hook との関係</a></li>
+      <li><a href="#syntax" onclick="closeMobileToc()">コマンド構文</a></li>
+      <li class="toc-sub"><a href="#subcommands" onclick="closeMobileToc()">サブコマンド一覧</a></li>
+      <li class="toc-sub"><a href="#condition-tips" onclick="closeMobileToc()">条件の書き方</a></li>
+      <li><a href="#usecases" onclick="closeMobileToc()">ユースケース</a></li>
+      <li><a href="#comparison" onclick="closeMobileToc()">類似機能との比較</a></li>
+      <li><a href="#best-practices" onclick="closeMobileToc()">ベストプラクティス</a></li>
+      <li><a href="#limits" onclick="closeMobileToc()">制限と注意事項</a></li>
+      <li><a href="#requirements" onclick="closeMobileToc()">要件・前提条件</a></li>
+    </ul>
+  </div>
+</div>
+
+<div class="page-wrapper">
+
+  <!-- Sidebar TOC -->
+  <nav class="sidebar">
+    <p class="sidebar-title">目次</p>
+    <ul class="toc-list">
+      <li><a href="#overview">概要</a></li>
+      <li><a href="#how-it-works">動作の仕組み</a></li>
+      <li class="toc-sub"><a href="#flow">実行フロー</a></li>
+      <li class="toc-sub"><a href="#stop-hook">Stop Hook との関係</a></li>
+      <li><a href="#syntax">コマンド構文</a></li>
+      <li class="toc-sub"><a href="#subcommands">サブコマンド一覧</a></li>
+      <li class="toc-sub"><a href="#condition-tips">条件の書き方</a></li>
+      <li><a href="#usecases">ユースケース</a></li>
+      <li><a href="#comparison">類似機能との比較</a></li>
+      <li><a href="#best-practices">ベストプラクティス</a></li>
+      <li><a href="#limits">制限と注意事項</a></li>
+      <li><a href="#requirements">要件・前提条件</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-badge">/goal</div>
+      <h1>Claude Code <code style="background:rgba(255,255,255,.2);color:white;font-size:1.2rem">/goal</code> コマンド<br>完全利活用ガイド</h1>
+      <p>測定可能な完了条件を設定し、Claude が自動で達成まで動き続ける ─ セッションスコープの目標駆動自動実行コマンド。</p>
+      <div class="hero-meta">
+        <span>Claude Code v2.1.139+</span>
+        <span>2026-05-24 調査</span>
+        <span>Evaluator: Claude Haiku</span>
+      </div>
+    </div>
+
+    <!-- 1. 概要 -->
+    <section class="section" id="overview">
+      <h2>概要 — `/goal` とは何か</h2>
+
+      <p><code>/goal</code> は <strong>セッション内の完了条件を設定して、その条件が満たされるまで Claude が自動的にターンを繰り返すコマンド</strong> です。</p>
+
+      <div class="tags">
+        <span class="tag">セッションスコープ</span>
+        <span class="tag">Stop Hook シュガー</span>
+        <span class="tag">Haiku 評価</span>
+        <span class="tag">自律実行</span>
+        <span class="tag">CI/CD 対応</span>
+      </div>
+
+      <div class="card card-info">
+        <strong>一言で言うと:</strong> 「テストを全部パスさせて」という <em>状態</em> を目標として渡すと、Claude が何ターンでも自力でそこへ向かい続ける機能。タスクを「何をするか」ではなく「<strong>どうなったら完了か</strong>」で定義する新しいインターフェース。
+      </div>
+    </section>
+
+    <hr>
+
+    <!-- 2. 動作の仕組み -->
+    <section class="section" id="how-it-works">
+      <h2>動作の仕組み</h2>
+
+      <h3 id="flow">実行フロー</h3>
+
+      <div class="flow">
+        <div class="flow-step">
+          <div class="flow-left"><div class="flow-num">1</div><div class="flow-line"></div></div>
+          <div class="flow-body">
+            <strong>ユーザーが `/goal [完了条件]` を実行</strong><br>
+            条件テキストがそのまま指示として扱われる。別途「やって」と送る必要なし。
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left"><div class="flow-num">2</div><div class="flow-line"></div></div>
+          <div class="flow-body">
+            <strong>ターン開始 → Claude が作業</strong><br>
+            通常のターンとまったく同じ。ツール呼び出し・ファイル編集・コマンド実行など。
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left"><div class="flow-num">3</div><div class="flow-line"></div></div>
+          <div class="flow-body">
+            <strong>ターン終了後 → Haiku が条件を評価</strong><br>
+            会話トランスクリプトを読み、「条件が満たされているか yes/no」を判定。
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left"><div class="flow-num">4a</div><div class="flow-line"></div></div>
+          <div class="flow-body">
+            <strong>評価 = no → 次ターンを自動開始</strong><br>
+            「なぜ未達か」の評価コメントが次ターンのガイダンスに含まれて継続。
+          </div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-left" style="align-items:center">
+            <div class="flow-num" style="background:var(--color-success)">4b</div>
+          </div>
+          <div class="flow-body">
+            <strong>評価 = yes → 目標達成・自動クリア</strong><br>
+            トランスクリプトに達成エントリが記録される。次回 `/goal` で新規設定可能。
+          </div>
+        </div>
+      </div>
+
+      <h3 id="stop-hook">Stop Hook との関係</h3>
+
+      <p><code>/goal</code> は内部的に <strong>Session-Scoped Prompt-Based Stop Hook のシンタックスシュガー</strong> です。</p>
+
+      <div class="diagram">
+<span class="d-input">/goal "all tests pass"</span>
+<span class="d-arrow">  ↓ 内部変換</span>
+<span class="d-eval">{</span>
+<span class="d-eval">  "type": "prompt",</span>
+<span class="d-eval">  "prompt": "Is 'all tests pass' met? Review transcript. Return yes/no.",</span>
+<span class="d-model">  "model": "claude-haiku-4-5-20251001"</span>
+<span class="d-eval">}</span>
+<span class="d-arrow">  ↓ 毎ターン終了後に発火</span>
+<span class="d-no">  → "no"  → 評価コメント付きで次ターン開始</span>
+<span class="d-yes">  → "yes" → 目標達成 → 自動クリア</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>観点</th>
+              <th>/goal</th>
+              <th>Stop Hook (settings.json)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>スコープ</td><td>セッション内のみ（一時的）</td><td>設定ファイル（複数セッション対応）</td></tr>
+            <tr><td>発火タイミング</td><td>毎ターン終了後</td><td>毎ターン終了後</td></tr>
+            <tr><td>評価方法</td><td>プロンプトベース（モデル判定）</td><td>スクリプト OR プロンプトベース</td></tr>
+            <tr><td>設定方法</td><td>CLI コマンド</td><td>settings.json を直接編集</td></tr>
+            <tr><td>評価ツール実行</td><td>不可（トランスクリプトのみ参照）</td><td>スクリプト型なら可</td></tr>
+            <tr><td>典型的用途</td><td>単発の条件付きタスク</td><td>チーム全体の常時ルール</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <hr>
+
+    <!-- 3. 構文 -->
+    <section class="section" id="syntax">
+      <h2>コマンド構文</h2>
+
+      <pre><span class="cm"># 目標を設定し即座に実行開始</span>
+<span class="fn">/goal</span> <span class="st">"all tests pass and lint is clean, or stop after 20 turns"</span>
+
+<span class="cm"># 現在の状態確認（目標・ターン数・トークン・評価理由を表示）</span>
+<span class="fn">/goal</span>
+
+<span class="cm"># 目標をクリア（以下すべて同等のエイリアス）</span>
+<span class="fn">/goal</span> clear
+<span class="fn">/goal</span> stop
+<span class="fn">/goal</span> off
+<span class="fn">/goal</span> reset
+<span class="fn">/goal</span> none
+<span class="fn">/goal</span> cancel</pre>
+
+      <h3 id="subcommands">サブコマンド一覧</h3>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>コマンド</th><th>効果</th><th>備考</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>/goal [条件]</code></td>
+              <td>目標を設定し即座に実行開始</td>
+              <td>条件は最大 4,000 文字</td>
+            </tr>
+            <tr>
+              <td><code>/goal</code>（引数なし）</td>
+              <td>現在の目標・ターン数・トークン・評価理由を表示</td>
+              <td>目標未設定時は "No goal set." と表示</td>
+            </tr>
+            <tr>
+              <td><code>/goal clear</code></td>
+              <td>アクティブな目標を即座にクリア</td>
+              <td rowspan="6">すべて同じ動作。好みで使い分け可</td>
+            </tr>
+            <tr><td><code>/goal stop</code></td><td>clearのエイリアス</td></tr>
+            <tr><td><code>/goal off</code></td><td>clearのエイリアス</td></tr>
+            <tr><td><code>/goal reset</code></td><td>clearのエイリアス</td></tr>
+            <tr><td><code>/goal none</code></td><td>clearのエイリアス</td></tr>
+            <tr><td><code>/goal cancel</code></td><td>clearのエイリアス</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="condition-tips">条件の書き方ガイド</h3>
+
+      <div class="card card-success">
+        <strong>良い条件（測定可能・検証可能）</strong>
+        <pre style="margin-top:.75rem"><span class="cm"># 終了コードで判定</span>
+<span class="st">npm test exits 0 and npm run lint exits 0, or stop after 20 turns</span>
+
+<span class="cm"># ファイル数で判定</span>
+<span class="st">each module under src/ is under 500 lines, no files modified in src/legacy/</span>
+
+<span class="cm"># ドキュメント状態で判定</span>
+<span class="st">CHANGELOG.md has an entry for every PR merged this week, or stop after 10 turns</span>
+
+<span class="cm"># コンパイル成功で判定</span>
+<span class="st">all call sites compile and tests pass, or stop after 30 turns</span></pre>
+      </div>
+
+      <div class="card card-danger">
+        <strong>悪い条件（主観的・評価不能）</strong>
+        <pre style="margin-top:.75rem"><span class="cm"># NG: 主観的</span>
+<span class="st">code looks clean and is well-organized</span>
+
+<span class="cm"># NG: ファイル内容の変化はトランスクリプトから直接判定できない</span>
+<span class="st">the config.json file has been updated</span>
+
+<span class="cm"># NG: ターン上限なしは暴走リスク</span>
+<span class="st">all issues are resolved</span>   <span class="cm">← 「or stop after N turns」がない</span></pre>
+      </div>
+    </section>
+
+    <hr>
+
+    <!-- 4. ユースケース -->
+    <section class="section" id="usecases">
+      <h2>ユースケース</h2>
+
+      <div class="usecase-list">
+        <div class="usecase-item">
+          <div class="uc-title">テスト全パス達成</div>
+          <pre>/goal all tests in test/auth pass
+and lint is clean, or stop after 30 turns</pre>
+        </div>
+        <div class="usecase-item">
+          <div class="uc-title">API マイグレーション</div>
+          <pre>/goal all call sites compile and
+tests pass, or stop after 30 turns</pre>
+        </div>
+        <div class="usecase-item">
+          <div class="uc-title">設計書実装</div>
+          <pre>/goal all acceptance criteria in
+DESIGN.md are implemented,
+or stop after 25 turns</pre>
+        </div>
+        <div class="usecase-item">
+          <div class="uc-title">ファイル分割リファクタ</div>
+          <pre>/goal each module under src/ is
+under 500 lines and all tests pass</pre>
+        </div>
+        <div class="usecase-item">
+          <div class="uc-title">Issue キュー処理</div>
+          <pre>/goal all items in the labeled
+issues list are resolved,
+or stop after 20 turns</pre>
+        </div>
+        <div class="usecase-item">
+          <div class="uc-title">CI/CD（非対話実行）</div>
+          <pre>claude -p "/goal CHANGELOG.md has
+an entry for every PR merged
+this week"</pre>
+        </div>
+      </div>
+
+      <h3>完全無人化パターン（Auto Mode との組み合わせ）</h3>
+      <pre><span class="cm"># ターン内のツール承認 + ターン間の自動継続 = フル自律</span>
+<span class="fn">claude</span> <span class="kw">-p</span> <span class="st">"/goal all tests pass and lint is clean"</span> \
+  <span class="kw">--auto-mode</span> \
+  <span class="kw">--allowedTools</span> <span class="st">"Bash,Read,Edit"</span>
+
+<span class="cm"># セッション再開（目標が復元される）</span>
+<span class="fn">claude</span> <span class="kw">--resume</span> &lt;session-id&gt;</pre>
+    </section>
+
+    <hr>
+
+    <!-- 5. 比較 -->
+    <section class="section" id="comparison">
+      <h2>/goal vs /loop vs Stop Hook</h2>
+
+      <div class="compare-grid">
+        <div class="compare-card featured">
+          <div class="featured-label">今回の主役</div>
+          <h4>/goal</h4>
+          <ul>
+            <li>条件達成まで自動継続</li>
+            <li>Haiku が毎ターン評価</li>
+            <li>セッション内のみ有効</li>
+            <li>1 セッション 1 目標</li>
+            <li>トークン効率: <span class="badge badge-green">最高</span></li>
+          </ul>
+        </div>
+        <div class="compare-card">
+          <h4>/loop</h4>
+          <ul>
+            <li>時間間隔で定期実行</li>
+            <li>条件判定は別途指示</li>
+            <li>セッション内のみ有効</li>
+            <li>定期ポーリングに向く</li>
+            <li>トークン効率: <span class="badge badge-yellow">中程度</span></li>
+          </ul>
+        </div>
+        <div class="compare-card">
+          <h4>Stop Hook</h4>
+          <ul>
+            <li>スクリプトで判定可能</li>
+            <li>複数セッションに適用</li>
+            <li>settings.json で設定</li>
+            <li>チーム共通ルールに向く</li>
+            <li>トークン効率: <span class="badge badge-gray">カスタム次第</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>特性</th>
+              <th>/goal</th>
+              <th>/loop</th>
+              <th>Stop Hook</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>次ターン開始条件</td><td>条件判定（モデル）</td><td>時間間隔</td><td>スクリプト or 条件判定</td></tr>
+            <tr><td>停止条件</td><td>条件達成 or クリア</td><td>手動停止</td><td>スクリプト判定</td></tr>
+            <tr><td>スコープ</td><td>セッション内</td><td>セッション内</td><td>設定ファイル（永続）</td></tr>
+            <tr><td>典型用途</td><td>テスト全パス・ビルド成功</td><td>定期ポーリング・監視</td><td>常時ルール適用</td></tr>
+            <tr><td>評価コスト</td><td>Haiku（低コスト）</td><td>フルモデル</td><td>スクリプト（ゼロ）</td></tr>
+            <tr><td>設定の手軽さ</td><td><span class="badge badge-green">コマンド 1 行</span></td><td><span class="badge badge-blue">コマンド 1 行</span></td><td><span class="badge badge-yellow">JSON 編集が必要</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <hr>
+
+    <!-- 6. ベストプラクティス -->
+    <section class="section" id="best-practices">
+      <h2>ベストプラクティス</h2>
+
+      <ol class="bp-list">
+        <li>
+          <div>
+            <strong>必ずターン上限を入れる</strong><br>
+            <code>or stop after 20 turns</code> を条件末尾に追加する。条件が判定困難な場合に無限ループを防ぐ安全弁。
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>「状態」で条件を書く（「動作」ではなく）</strong><br>
+            「テストを実行して」ではなく「<code>npm test exits 0</code>」。Haiku はトランスクリプトを読んで判定するため、検証可能な最終状態を書く。
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>主観的な条件は測定可能に変換する</strong><br>
+            「コードが美しい」→「<code>lint warnings 0</code> かつ <code>cyclomatic complexity &lt; 10</code>」
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>Auto Mode と組み合わせて完全無人化</strong><br>
+            <code>--auto-mode --allowedTools "Bash,Read,Edit"</code> でツール承認プロンプトをスキップ。CI/CD パイプラインに埋め込める。
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>保護条件を追加する</strong><br>
+            <code>no files modified in src/legacy/</code> のようなガード条件を付けて、Claude が意図しないファイルを触らないように制約する。
+          </div>
+        </li>
+        <li>
+          <div>
+            <strong>状態確認は <code>/goal</code>（引数なし）で</strong><br>
+            現在のターン数・トークン消費・評価理由を確認して、目標達成の見通しを把握する。
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <hr>
+
+    <!-- 7. 制限 -->
+    <section class="section" id="limits">
+      <h2>制限と注意事項</h2>
+
+      <div class="card card-warning">
+        <strong>評価器（Haiku）の制限</strong>
+        <ul style="margin-top:.75rem;padding-left:1.25rem;font-size:.9rem;line-height:2">
+          <li><strong>ツール実行なし</strong>: 条件判定はトランスクリプトのみ参照（Bash・Read 等は呼べない）</li>
+          <li><strong>非決定的な出力は評価不可</strong>: ランダム出力・外部 API 応答等を直接判定できない</li>
+          <li><strong>主観的判定は困難</strong>: 「良いコード」「UX が良い」等は数値基準に変換必須</li>
+          <li><strong>ファイル内容の変化は不可</strong>: ファイルが更新されたかをトランスクリプトから判定不可</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <strong>セッション制約</strong>
+        <ul style="margin-top:.75rem;padding-left:1.25rem;font-size:.9rem;line-height:2">
+          <li>1 セッションあたり 1 つの目標のみアクティブ可能（複数同時設定不可）</li>
+          <li>条件テキストは最大 4,000 文字</li>
+          <li>セッション再開（<code>--resume</code>）時は目標が復元されるが、ターン数・タイマーはリセット</li>
+          <li>目標達成 or クリア済みのセッションを再開しても目標は復元されない</li>
+          <li>Ctrl+C で強制停止可能（評価を待たずにターン終了）</li>
+        </ul>
+      </div>
+    </section>
+
+    <hr>
+
+    <!-- 8. 要件 -->
+    <section class="section" id="requirements">
+      <h2>要件・前提条件</h2>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="card card-success">
+          <strong>動作に必要な条件</strong>
+          <ul class="checklist" style="margin-top:.75rem">
+            <li>Claude Code <code>v2.1.139+</code></li>
+            <li>ワークスペースの信頼ダイアログ承認済み</li>
+            <li><code>disableAllHooks</code> が <code>false</code> または未設定</li>
+            <li>プロバイダー対応: Anthropic / Bedrock / Vertex / Foundry</li>
+          </ul>
+        </div>
+        <div class="card card-danger">
+          <strong>使用不可になる条件</strong>
+          <ul class="checklist danger" style="margin-top:.75rem">
+            <li><code>disableAllHooks: true</code> が設定されている</li>
+            <li><code>allowManagedHooksOnly: true</code>（managed settings）</li>
+            <li>信頼ダイアログが未承認</li>
+            <li>Claude Code のバージョンが古い</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>プロバイダー対応</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>プロバイダー</th><th>評価モデル</th><th>対応状況</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Anthropic（デフォルト）</td><td>claude-haiku-4-5-20251001</td><td><span class="badge badge-green">対応</span></td></tr>
+            <tr><td>AWS Bedrock</td><td>small fast model（自動選択）</td><td><span class="badge badge-green">対応</span></td></tr>
+            <tr><td>Google Vertex AI</td><td>small fast model（自動選択）</td><td><span class="badge badge-green">対応</span></td></tr>
+            <tr><td>Anthropic Foundry</td><td>small fast model（自動選択）</td><td><span class="badge badge-green">対応</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <hr>
+
+    <!-- Copy button -->
+    <div class="copy-area">
+      <p style="margin-bottom:1rem;font-size:.9rem;color:var(--color-text-muted)">このガイドの Markdown 版をクリップボードにコピーできます</p>
+      <button class="btn" onclick="copyMarkdown()">Markdown でコピー</button>
+      <span id="copy-msg" style="margin-left:1rem;font-size:.85rem;color:var(--color-success);display:none">コピーしました！</span>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// Mobile TOC
+function openMobileToc() {
+  document.getElementById('tocOverlay').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+function closeMobileToc() {
+  document.getElementById('tocOverlay').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+// Smooth scroll for TOC
+document.querySelectorAll('.toc-list a').forEach(a => {
+  a.addEventListener('click', e => {
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  });
+});
+
+// Copy Markdown
+function copyMarkdown() {
+  const md = `# Claude Code /goal コマンド 完全利活用ガイド
+
+## 概要
+\`/goal\` はセッション内の完了条件を設定して、その条件が満たされるまで Claude が自動的にターンを繰り返すコマンドです。
+
+## 基本構文
+\`\`\`
+/goal [完了条件テキスト（最大4,000文字）]
+/goal                    # 現在の状態表示
+/goal clear              # 目標クリア
+\`\`\`
+
+## ベストプラクティス
+1. 必ずターン上限を入れる: \`or stop after 20 turns\`
+2. 「状態」で条件を書く（終了コード・ファイル数等）
+3. 主観的な条件は測定可能に変換する
+4. Auto Mode と組み合わせで完全無人化
+5. 保護条件を追加する: \`no files modified in src/legacy/\`
+
+## ユースケース例
+- テスト全パス: \`/goal all tests pass and lint is clean, or stop after 30 turns\`
+- APIマイグレーション: \`/goal all call sites compile and tests pass, or stop after 30 turns\`
+- CI/CD: \`claude -p "/goal CHANGELOG.md has an entry for every PR merged this week"\`
+`;
+  navigator.clipboard.writeText(md).then(() => {
+    const msg = document.getElementById('copy-msg');
+    msg.style.display = 'inline';
+    setTimeout(() => msg.style.display = 'none', 2000);
+  });
+}
+</script>
+</body>
+</html>
